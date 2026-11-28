@@ -29,7 +29,9 @@ import "./App.css";
 
 /* Configuration */
 
-const API_URL = "https://the-pic-data.onrender.com/api/generate";
+const API_URL = import.meta.env.DEV
+  ? "http://127.0.0.1:8000/api/generate"
+  : "https://the-pic-data.onrender.com/api/generate";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const THEME_KEY = "pic2data-theme";
