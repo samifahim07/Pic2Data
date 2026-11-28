@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+
+/* ---------- Theme tokens (light is the default) ---------- */
+
+:root {
+  --font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --font-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --bg: #f6f4ef;
+  --surface: #fdfcfa;
+  --sunken: #efece5;
+  --line: #e2ded4;
+  --line-strong: #c9c4b8;
+  --text: #1b1a17;
+  --muted: #6b675e;
+  --faint: #9b968a;
+  --ink: #000000;
+  --on-ink: #faf8f3;
+  --grid: rgba(0, 0, 0, 0.16);
+
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #101010;
+  --sunken: #080808;
+  --line: #252525;
+  --line-strong: #3b3b3b;
+  --text: #edebe6;
+  --muted: #9a978f;
+  --faint: #67645e;
+  --ink: #f4f2ed;
+  --on-ink: #0a0a0a;
+  --grid: rgba(255, 255, 255, 0.13);
+
+  color-scheme: dark;
+}
+
+/* Forest: deep green with brass. Never purple or blue. */
+:root[data-theme='forest'] {
+  --bg: #0b1410;
+  --surface: #111d17;
+  --sunken: #0a110d;
+  --line: #1f3027;
+  --line-strong: #2f4637;
+  --text: #e9eddf;
+  --muted: #9aab9b;
+  --faint: #61766a;
+  --ink: #d9b65c;
+  --on-ink: #0b1410;
+  --grid: rgba(217, 182, 92, 0.15);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--on-ink);
+}
