@@ -1,3 +1,4 @@
+```jsx
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ScanEye,
@@ -27,10 +28,10 @@ import {
 import "./App.css";
 
 /* ------------------------------------------------------------------
-   Configuration (API contract is unchanged)
+   Configuration
 ------------------------------------------------------------------ */
 
-const API_URL = "http://127.0.0.1:8000/api/generate";
+const API_URL = "https://the-pic-data.onrender.com/api/generate";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const THEME_KEY = "pic2data-theme";
@@ -63,7 +64,6 @@ function getInitialTheme() {
   }
 }
 
-// Soft pixelated blob used in the hero specimen: an "image" turning into pixels.
 const MOSAIC = Array.from({ length: 70 }, (_, index) => {
   const x = index % 10;
   const y = Math.floor(index / 10);
@@ -74,7 +74,6 @@ const MOSAIC = Array.from({ length: 70 }, (_, index) => {
 const TOKEN =
   /("(?:\\.|[^"\\])*")(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
 
-// Monochrome syntax highlighting: keys strong, strings muted, numbers/literals medium.
 function highlightJSON(text) {
   const nodes = [];
   let last = 0;
@@ -108,10 +107,9 @@ function highlightJSON(text) {
 }
 
 /* ------------------------------------------------------------------
-   Small components
+   Logo
 ------------------------------------------------------------------ */
 
-// Pixel "P": the image becomes a grid of pixels, the pixels become data.
 const LOGO_CELLS = [
   1, 1, 1,
   1, 0, 1,
@@ -228,7 +226,7 @@ function App() {
   const hasResult = formattedJSON !== "";
   const lineCount = hasResult ? formattedJSON.split("\n").length : 0;
 
-  /* Theme ----------------------------------------------------------- */
+  /* Theme */
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -236,11 +234,11 @@ function App() {
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
-      // The theme still works without localStorage.
+      // Theme remains functional without localStorage.
     }
   }, [theme]);
 
-  /* Preview cleanup -------------------------------------------------- */
+  /* Preview cleanup */
 
   useEffect(() => {
     return () => {
@@ -248,7 +246,7 @@ function App() {
     };
   }, [image]);
 
-  /* Upload ----------------------------------------------------------- */
+  /* Upload */
 
   const handleUpload = (selectedFile) => {
     if (!selectedFile) return;
@@ -283,7 +281,7 @@ function App() {
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  /* Generate --------------------------------------------------------- */
+  /* Generate JSON */
 
   const generateJSON = async () => {
     if (!file || loading) return;
@@ -298,7 +296,10 @@ function App() {
     formData.append("mode", mode);
 
     try {
-      const response = await fetch(API_URL, { method: "POST", body: formData });
+      const response = await fetch(API_URL, {
+        method: "POST",
+        body: formData
+      });
 
       let data;
 
@@ -324,7 +325,10 @@ function App() {
             id: `${Date.now()}-${Math.random()}`,
             filename: file.name,
             mode,
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            time: new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit"
+            }),
             data: data.data
           },
           ...previous
@@ -335,7 +339,7 @@ function App() {
 
       setError(
         message.includes("Failed to fetch")
-          ? "Cannot connect to Pic2Data API. Please make sure your backend is running."
+          ? "Cannot connect to Pic2Data API. Please check your internet connection or try again later."
           : message || "Something went wrong. Please try again."
       );
     } finally {
@@ -343,7 +347,7 @@ function App() {
     }
   };
 
-  /* Copy and download ------------------------------------------------ */
+  /* Copy and download */
 
   const copyJSON = async () => {
     if (!hasResult) return;
@@ -360,7 +364,10 @@ function App() {
   const downloadJSON = () => {
     if (!hasResult) return;
 
-    const blob = new Blob([formattedJSON], { type: "application/json" });
+    const blob = new Blob([formattedJSON], {
+      type: "application/json"
+    });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
@@ -374,7 +381,7 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
-  /* Mode and history ------------------------------------------------- */
+  /* Mode and history */
 
   const selectMode = (modeId) => {
     setMode(modeId);
@@ -389,10 +396,13 @@ function App() {
     setError("");
     setCopied(false);
 
-    document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("workspace")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   };
 
-  /* Render ----------------------------------------------------------- */
+  /* Render */
 
   return (
     <div className="app-shell">
@@ -403,6 +413,7 @@ function App() {
       </div>
 
       {/* Navigation */}
+
       <header className="nav">
         <div className="wrap nav-inner">
           <a
@@ -445,7 +456,9 @@ function App() {
       </header>
 
       <main id="top" className="main">
+
         {/* Hero */}
+
         <section className="wrap hero">
           <div className="hero-copy">
             <h1>
@@ -475,6 +488,7 @@ function App() {
         </section>
 
         {/* Modes */}
+
         <section className="wrap section" aria-labelledby="modes-title">
           <div className="section-head">
             <h2 id="modes-title">Analysis mode</h2>
@@ -507,14 +521,27 @@ function App() {
         </section>
 
         {/* Workspace */}
-        <section id="workspace" className="wrap section" aria-labelledby="workspace-title">
+
+        <section
+          id="workspace"
+          className="wrap section"
+          aria-labelledby="workspace-title"
+        >
           <div className="section-head">
             <h2 id="workspace-title">Extraction workspace</h2>
-            <p>{loading ? "Analyzing your image" : hasResult ? "Extraction complete" : "Ready for an image"}</p>
+            <p>
+              {loading
+                ? "Analyzing your image"
+                : hasResult
+                  ? "Extraction complete"
+                  : "Ready for an image"}
+            </p>
           </div>
 
           <div className="workspace">
+
             {/* Source pane */}
+
             <div className="pane">
               <div className="pane-head">
                 <div className="pane-title">
@@ -523,7 +550,11 @@ function App() {
                 </div>
 
                 {file && (
-                  <button type="button" className="btn btn-ghost" onClick={clearImage}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={clearImage}
+                  >
                     <Trash2 size={14} />
                     Clear
                   </button>
@@ -539,7 +570,9 @@ function App() {
                   }}
                   onDragLeave={(event) => {
                     event.preventDefault();
-                    if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false);
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setDragging(false);
+                    }
                   }}
                   onDrop={(event) => {
                     event.preventDefault();
@@ -550,7 +583,10 @@ function App() {
                     if (!image) inputRef.current?.click();
                   }}
                   onKeyDown={(event) => {
-                    if (!image && (event.key === "Enter" || event.key === " ")) {
+                    if (
+                      !image &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
                       event.preventDefault();
                       inputRef.current?.click();
                     }
@@ -564,7 +600,11 @@ function App() {
                     : {})}
                 >
                   {image ? (
-                    <img src={image} alt="Uploaded image preview" className="preview" />
+                    <img
+                      src={image}
+                      alt="Uploaded image preview"
+                      className="preview"
+                    />
                   ) : (
                     <div className="drop-empty">
                       <span className="drop-icon">
@@ -583,7 +623,9 @@ function App() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     hidden
-                    onChange={(event) => handleUpload(event.target.files[0])}
+                    onChange={(event) =>
+                      handleUpload(event.target.files[0])
+                    }
                   />
                 </div>
 
@@ -594,7 +636,8 @@ function App() {
                     <div className="file-info">
                       <strong title={file.name}>{file.name}</strong>
                       <small>
-                        {(file.size / 1024).toFixed(1)} KB, {file.type.replace("image/", "").toUpperCase()}
+                        {(file.size / 1024).toFixed(1)} KB,{" "}
+                        {file.type.replace("image/", "").toUpperCase()}
                       </small>
                     </div>
 
@@ -645,6 +688,7 @@ function App() {
             </div>
 
             {/* Output pane */}
+
             <div className="pane">
               <div className="pane-head">
                 <div className="pane-title">
@@ -665,13 +709,21 @@ function App() {
                   <div className="error" role="alert">
                     <AlertCircle size={17} />
                     <span>{error}</span>
-                    <button type="button" aria-label="Dismiss error" onClick={() => setError("")}>
+                    <button
+                      type="button"
+                      aria-label="Dismiss error"
+                      onClick={() => setError("")}
+                    >
                       <X size={15} />
                     </button>
                   </div>
                 )}
 
-                <div className="json-body" aria-live="polite" aria-busy={loading}>
+                <div
+                  className="json-body"
+                  aria-live="polite"
+                  aria-busy={loading}
+                >
                   {loading ? (
                     <div className="processing">
                       <div className="skeleton" aria-hidden="true">
@@ -689,9 +741,13 @@ function App() {
                     <pre className="json-output">{highlighted}</pre>
                   ) : (
                     <div className="empty">
-                      <span className="empty-glyph" aria-hidden="true">{"{ }"}</span>
+                      <span className="empty-glyph" aria-hidden="true">
+                        {"{ }"}
+                      </span>
                       <h4>No output yet</h4>
-                      <p>Upload an image, choose a mode, then generate structured JSON.</p>
+                      <p>
+                        Upload an image, choose a mode, then generate structured JSON.
+                      </p>
                     </div>
                   )}
                 </div>
@@ -703,12 +759,26 @@ function App() {
                   </div>
 
                   <div className="output-actions">
-                    <button type="button" className="btn btn-outline" disabled={!hasResult} onClick={copyJSON}>
-                      {copied ? <CheckCircle2 size={15} /> : <Copy size={15} />}
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={!hasResult}
+                      onClick={copyJSON}
+                    >
+                      {copied ? (
+                        <CheckCircle2 size={15} />
+                      ) : (
+                        <Copy size={15} />
+                      )}
                       {copied ? "Copied" : "Copy"}
                     </button>
 
-                    <button type="button" className="btn btn-solid" disabled={!hasResult} onClick={downloadJSON}>
+                    <button
+                      type="button"
+                      className="btn btn-solid"
+                      disabled={!hasResult}
+                      onClick={downloadJSON}
+                    >
                       <Download size={15} />
                       Export
                     </button>
@@ -720,7 +790,11 @@ function App() {
         </section>
 
         {/* History */}
-        <section className="wrap section" aria-labelledby="history-title">
+
+        <section
+          className="wrap section"
+          aria-labelledby="history-title"
+        >
           <div className="section-head">
             <h2 id="history-title">Recent extractions</h2>
             <p>The last five results from this session.</p>
@@ -744,7 +818,11 @@ function App() {
 
                   <span className="history-time">{item.time}</span>
 
-                  <button type="button" className="btn btn-outline" onClick={() => viewHistory(item)}>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => viewHistory(item)}
+                  >
                     Restore
                     <ArrowUpRight size={14} />
                   </button>
@@ -756,6 +834,7 @@ function App() {
       </main>
 
       {/* Footer */}
+
       <footer className="footer">
         <div className="wrap footer-inner">
           <Wordmark />
@@ -768,3 +847,4 @@ function App() {
 }
 
 export default App;
+```
