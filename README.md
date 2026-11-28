@@ -182,7 +182,7 @@ It's a project I'm building to learn, experiment, and create something genuinely
 
 ## Author
 
-**Sami Fahim**
+**Fahim Abrar Chowdhury**
 
 GitHub: [@samifahim07](https://github.com/samifahim07)
 
