@@ -1,4 +1,4 @@
-```jsx
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ScanEye,
@@ -27,9 +27,7 @@ import {
 
 import "./App.css";
 
-/* ------------------------------------------------------------------
-   Configuration
------------------------------------------------------------------- */
+/* Configuration */
 
 const API_URL = "https://the-pic-data.onrender.com/api/generate";
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -43,22 +41,45 @@ const THEMES = [
 ];
 
 const MODES = [
-  { id: "general", name: "General Image", description: "Objects, scenes & visual details", icon: ScanEye },
-  { id: "document", name: "Document & OCR", description: "Text, tables & document structure", icon: FileText },
-  { id: "product", name: "Product Analysis", description: "Features, labels & packaging", icon: ShoppingBag },
-  { id: "plant", name: "Plant Analysis", description: "Leaf symptoms & visual observations", icon: Sprout }
+  {
+    id: "general",
+    name: "General Image",
+    description: "Objects, scenes & visual details",
+    icon: ScanEye
+  },
+  {
+    id: "document",
+    name: "Document & OCR",
+    description: "Text, tables & document structure",
+    icon: FileText
+  },
+  {
+    id: "product",
+    name: "Product Analysis",
+    description: "Features, labels & packaging",
+    icon: ShoppingBag
+  },
+  {
+    id: "plant",
+    name: "Plant Analysis",
+    description: "Leaf symptoms & visual observations",
+    icon: Sprout
+  }
 ];
 
-const MODE_BY_ID = Object.fromEntries(MODES.map((item) => [item.id, item]));
+const MODE_BY_ID = Object.fromEntries(
+  MODES.map((item) => [item.id, item])
+);
 
-/* ------------------------------------------------------------------
-   Helpers
------------------------------------------------------------------- */
+/* Helpers */
 
 function getInitialTheme() {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    return THEMES.some((item) => item.id === saved) ? saved : "light";
+
+    return THEMES.some((item) => item.id === saved)
+      ? saved
+      : "light";
   } catch {
     return "light";
   }
@@ -67,8 +88,15 @@ function getInitialTheme() {
 const MOSAIC = Array.from({ length: 70 }, (_, index) => {
   const x = index % 10;
   const y = Math.floor(index / 10);
-  const distance = Math.hypot((x - 4.2) / 4.4, (y - 3) / 3.2);
-  return Math.max(0, Math.min(4, Math.round(4.6 - distance * 4.4)));
+  const distance = Math.hypot(
+    (x - 4.2) / 4.4,
+    (y - 3) / 3.2
+  );
+
+  return Math.max(
+    0,
+    Math.min(4, Math.round(4.6 - distance * 4.4))
+  );
 });
 
 const TOKEN =
@@ -83,32 +111,48 @@ function highlightJSON(text) {
   TOKEN.lastIndex = 0;
 
   while ((match = TOKEN.exec(text)) !== null) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
+    if (match.index > last) {
+      nodes.push(text.slice(last, match.index));
+    }
 
     if (match[1] && match[2]) {
       nodes.push(
-        <span key={key++} className="tk-key">{match[1]}</span>,
+        <span key={key++} className="tk-key">
+          {match[1]}
+        </span>,
         match[2]
       );
     } else if (match[1]) {
-      nodes.push(<span key={key++} className="tk-str">{match[0]}</span>);
+      nodes.push(
+        <span key={key++} className="tk-str">
+          {match[0]}
+        </span>
+      );
     } else if (/^(true|false|null)$/.test(match[0])) {
-      nodes.push(<span key={key++} className="tk-lit">{match[0]}</span>);
+      nodes.push(
+        <span key={key++} className="tk-lit">
+          {match[0]}
+        </span>
+      );
     } else {
-      nodes.push(<span key={key++} className="tk-num">{match[0]}</span>);
+      nodes.push(
+        <span key={key++} className="tk-num">
+          {match[0]}
+        </span>
+      );
     }
 
     last = TOKEN.lastIndex;
   }
 
-  if (last < text.length) nodes.push(text.slice(last));
+  if (last < text.length) {
+    nodes.push(text.slice(last));
+  }
 
   return nodes;
 }
 
-/* ------------------------------------------------------------------
-   Logo
------------------------------------------------------------------- */
+/* Logo */
 
 const LOGO_CELLS = [
   1, 1, 1,
@@ -128,7 +172,13 @@ function Logo({ size = 30 }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" className="logo-tile" />
+      <rect
+        width="32"
+        height="32"
+        rx="8"
+        className="logo-tile"
+      />
+
       {LOGO_CELLS.map((on, index) => (
         <rect
           key={index}
@@ -165,7 +215,10 @@ function Specimen() {
 
         <div className="mosaic">
           {MOSAIC.map((value, index) => (
-            <i key={index} style={{ "--v": value }} />
+            <i
+              key={index}
+              style={{ "--v": value }}
+            />
           ))}
         </div>
 
@@ -177,11 +230,14 @@ function Specimen() {
       <pre className="specimen-json">
         <span className="tk-faint">{"{"}</span>
         {"\n  "}
-        <span className="tk-key">"scene"</span>: <span className="tk-str">"market stall"</span>,
+        <span className="tk-key">"scene"</span>:{" "}
+        <span className="tk-str">"market stall"</span>,
         {"\n  "}
-        <span className="tk-key">"objects"</span>: <span className="tk-num">12</span>,
+        <span className="tk-key">"objects"</span>:{" "}
+        <span className="tk-num">12</span>,
         {"\n  "}
-        <span className="tk-key">"text_found"</span>: <span className="tk-lit">true</span>
+        <span className="tk-key">"text_found"</span>:{" "}
+        <span className="tk-lit">true</span>
         {"\n"}
         <span className="tk-faint">{"}"}</span>
       </pre>
@@ -189,14 +245,12 @@ function Specimen() {
   );
 }
 
-/* ------------------------------------------------------------------
-   App
------------------------------------------------------------------- */
+/* Main App */
 
 function App() {
   const [theme, setTheme] = useState(getInitialTheme);
-
   const [mode, setMode] = useState("general");
+
   const [file, setFile] = useState(null);
   const [image, setImage] = useState(null);
   const [result, setResult] = useState(null);
@@ -213,28 +267,35 @@ function App() {
   const selectedMode = MODE_BY_ID[mode];
   const ModeIcon = selectedMode.icon;
 
-  const formattedJSON = useMemo(
-    () => (result !== null && result !== undefined ? JSON.stringify(result, null, 2) : ""),
-    [result]
-  );
+  const formattedJSON = useMemo(() => {
+    return result !== null && result !== undefined
+      ? JSON.stringify(result, null, 2)
+      : "";
+  }, [result]);
 
-  const highlighted = useMemo(
-    () => (formattedJSON ? highlightJSON(formattedJSON) : null),
-    [formattedJSON]
-  );
+  const highlighted = useMemo(() => {
+    return formattedJSON
+      ? highlightJSON(formattedJSON)
+      : null;
+  }, [formattedJSON]);
 
   const hasResult = formattedJSON !== "";
-  const lineCount = hasResult ? formattedJSON.split("\n").length : 0;
+  const lineCount = hasResult
+    ? formattedJSON.split("\n").length
+    : 0;
 
   /* Theme */
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.setAttribute(
+      "data-theme",
+      theme
+    );
 
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
-      // Theme remains functional without localStorage.
+      // Theme works without localStorage.
     }
   }, [theme]);
 
@@ -242,7 +303,9 @@ function App() {
 
   useEffect(() => {
     return () => {
-      if (image) URL.revokeObjectURL(image);
+      if (image) {
+        URL.revokeObjectURL(image);
+      }
     };
   }, [image]);
 
@@ -268,7 +331,9 @@ function App() {
     setResult(null);
     setCopied(false);
 
-    if (inputRef.current) inputRef.current.value = "";
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
   };
 
   const clearImage = () => {
@@ -278,7 +343,9 @@ function App() {
     setError("");
     setCopied(false);
 
-    if (inputRef.current) inputRef.current.value = "";
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
   };
 
   /* Generate JSON */
@@ -292,6 +359,7 @@ function App() {
     setCopied(false);
 
     const formData = new FormData();
+
     formData.append("file", file);
     formData.append("mode", mode);
 
@@ -306,11 +374,15 @@ function App() {
       try {
         data = await response.json();
       } catch {
-        throw new Error("The server returned an invalid response.");
+        throw new Error(
+          "The server returned an invalid response."
+        );
       }
 
       if (!response.ok) {
-        throw new Error(data.detail || "Image processing failed.");
+        throw new Error(
+          data.detail || "Image processing failed."
+        );
       }
 
       if (data.data === undefined || data.data === null) {
@@ -319,21 +391,23 @@ function App() {
 
       setResult(data.data);
 
-      setHistory((previous) =>
-        [
-          {
-            id: `${Date.now()}-${Math.random()}`,
-            filename: file.name,
-            mode,
-            time: new Date().toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit"
-            }),
-            data: data.data
-          },
-          ...previous
-        ].slice(0, 5)
-      );
+      setHistory((previous) => {
+        const newItem = {
+          id:
+            Date.now().toString() +
+            "-" +
+            Math.random().toString(),
+          filename: file.name,
+          mode: mode,
+          time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+          }),
+          data: data.data
+        };
+
+        return [newItem, ...previous].slice(0, 5);
+      });
     } catch (err) {
       const message = err.message || "";
 
@@ -354,8 +428,12 @@ function App() {
 
     try {
       await navigator.clipboard.writeText(formattedJSON);
+
       setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+
+      setTimeout(() => {
+        setCopied(false);
+      }, 1800);
     } catch {
       setError("Unable to copy JSON. Please try again.");
     }
@@ -372,7 +450,7 @@ function App() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = `pic2data-${mode}.json`;
+    link.download = "pic2data-" + mode + ".json";
 
     document.body.appendChild(link);
     link.click();
@@ -422,7 +500,10 @@ function App() {
             aria-label="Pic2Data home"
             onClick={(event) => {
               event.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+              });
             }}
           >
             <Wordmark />
@@ -436,16 +517,23 @@ function App() {
           <div className="nav-actions">
             <span className="beta">Beta</span>
 
-            <div className="theme-switch" role="group" aria-label="Theme">
+            <div
+              className="theme-switch"
+              role="group"
+              aria-label="Theme"
+            >
               {THEMES.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   type="button"
-                  className={`theme-option ${theme === id ? "is-active" : ""}`}
+                  className={
+                    "theme-option " +
+                    (theme === id ? "is-active" : "")
+                  }
                   onClick={() => setTheme(id)}
                   aria-pressed={theme === id}
-                  aria-label={`${label} theme`}
-                  title={`${label} theme`}
+                  aria-label={label + " theme"}
+                  title={label + " theme"}
                 >
                   <Icon size={16} />
                 </button>
@@ -463,12 +551,15 @@ function App() {
           <div className="hero-copy">
             <h1>
               <span>Your images.</span>
-              <span className="hero-second">Structured intelligence.</span>
+              <span className="hero-second">
+                Structured intelligence.
+              </span>
             </h1>
 
             <p className="hero-text">
-              Transform visual information into clean, meaningful JSON. Upload an image,
-              choose your analysis mode, and let AI do the work.
+              Transform visual information into clean,
+              meaningful JSON. Upload an image, choose your
+              analysis mode, and let AI do the work.
             </p>
 
             <div className="hero-actions">
@@ -489,13 +580,20 @@ function App() {
 
         {/* Modes */}
 
-        <section className="wrap section" aria-labelledby="modes-title">
+        <section
+          className="wrap section"
+          aria-labelledby="modes-title"
+        >
           <div className="section-head">
             <h2 id="modes-title">Analysis mode</h2>
             <p>Choose what the model looks for.</p>
           </div>
 
-          <div className="modes" role="group" aria-label="Analysis mode">
+          <div
+            className="modes"
+            role="group"
+            aria-label="Analysis mode"
+          >
             {MODES.map((item) => {
               const Icon = item.icon;
               const active = mode === item.id;
@@ -504,7 +602,10 @@ function App() {
                 <button
                   key={item.id}
                   type="button"
-                  className={`mode ${active ? "is-active" : ""}`}
+                  className={
+                    "mode " +
+                    (active ? "is-active" : "")
+                  }
                   onClick={() => selectMode(item.id)}
                   aria-pressed={active}
                 >
@@ -512,6 +613,7 @@ function App() {
                     <Icon size={20} />
                     {active && <CheckCircle2 size={16} />}
                   </span>
+
                   <strong>{item.name}</strong>
                   <small>{item.description}</small>
                 </button>
@@ -528,7 +630,10 @@ function App() {
           aria-labelledby="workspace-title"
         >
           <div className="section-head">
-            <h2 id="workspace-title">Extraction workspace</h2>
+            <h2 id="workspace-title">
+              Extraction workspace
+            </h2>
+
             <p>
               {loading
                 ? "Analyzing your image"
@@ -563,14 +668,23 @@ function App() {
 
               <div className="pane-body">
                 <div
-                  className={`dropzone ${dragging ? "is-dragging" : ""} ${image ? "has-image" : ""}`}
+                  className={
+                    "dropzone " +
+                    (dragging ? "is-dragging " : "") +
+                    (image ? "has-image" : "")
+                  }
                   onDragOver={(event) => {
                     event.preventDefault();
                     setDragging(true);
                   }}
                   onDragLeave={(event) => {
                     event.preventDefault();
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
+
+                    if (
+                      !event.currentTarget.contains(
+                        event.relatedTarget
+                      )
+                    ) {
                       setDragging(false);
                     }
                   }}
@@ -580,12 +694,15 @@ function App() {
                     handleUpload(event.dataTransfer.files[0]);
                   }}
                   onClick={() => {
-                    if (!image) inputRef.current?.click();
+                    if (!image) {
+                      inputRef.current?.click();
+                    }
                   }}
                   onKeyDown={(event) => {
                     if (
                       !image &&
-                      (event.key === "Enter" || event.key === " ")
+                      (event.key === "Enter" ||
+                        event.key === " ")
                     ) {
                       event.preventDefault();
                       inputRef.current?.click();
@@ -595,7 +712,8 @@ function App() {
                     ? {
                         role: "button",
                         tabIndex: 0,
-                        "aria-label": "Upload an image. Drop a file here or press Enter to browse."
+                        "aria-label":
+                          "Upload an image. Drop a file here or press Enter to browse."
                       }
                     : {})}
                 >
@@ -610,11 +728,20 @@ function App() {
                       <span className="drop-icon">
                         <Upload size={22} />
                       </span>
+
                       <h4>Drop an image here</h4>
+
                       <p>
-                        or <span className="link-text">browse files</span> from your device
+                        or{" "}
+                        <span className="link-text">
+                          browse files
+                        </span>{" "}
+                        from your device
                       </p>
-                      <small>JPEG, PNG or WEBP, up to 10 MB</small>
+
+                      <small>
+                        JPEG, PNG or WEBP, up to 10 MB
+                      </small>
                     </div>
                   )}
 
@@ -623,9 +750,9 @@ function App() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     hidden
-                    onChange={(event) =>
-                      handleUpload(event.target.files[0])
-                    }
+                    onChange={(event) => {
+                      handleUpload(event.target.files[0]);
+                    }}
                   />
                 </div>
 
@@ -634,10 +761,15 @@ function App() {
                     <FileJson size={18} className="file-icon" />
 
                     <div className="file-info">
-                      <strong title={file.name}>{file.name}</strong>
+                      <strong title={file.name}>
+                        {file.name}
+                      </strong>
+
                       <small>
                         {(file.size / 1024).toFixed(1)} KB,{" "}
-                        {file.type.replace("image/", "").toUpperCase()}
+                        {file.type
+                          .replace("image/", "")
+                          .toUpperCase()}
                       </small>
                     </div>
 
@@ -654,7 +786,10 @@ function App() {
                 )}
 
                 <div className="mode-row">
-                  <span className="mode-row-label">Analysis mode</span>
+                  <span className="mode-row-label">
+                    Analysis mode
+                  </span>
+
                   <span className="mode-row-value">
                     <ModeIcon size={16} />
                     {selectedMode.name}
@@ -669,7 +804,10 @@ function App() {
                 >
                   {loading ? (
                     <>
-                      <LoaderCircle size={18} className="spin" />
+                      <LoaderCircle
+                        size={18}
+                        className="spin"
+                      />
                       Analyzing image
                     </>
                   ) : (
@@ -709,6 +847,7 @@ function App() {
                   <div className="error" role="alert">
                     <AlertCircle size={17} />
                     <span>{error}</span>
+
                     <button
                       type="button"
                       aria-label="Dismiss error"
@@ -726,7 +865,10 @@ function App() {
                 >
                   {loading ? (
                     <div className="processing">
-                      <div className="skeleton" aria-hidden="true">
+                      <div
+                        className="skeleton"
+                        aria-hidden="true"
+                      >
                         <span style={{ width: "30%" }} />
                         <span style={{ width: "62%" }} />
                         <span style={{ width: "48%" }} />
@@ -734,19 +876,30 @@ function App() {
                         <span style={{ width: "40%" }} />
                         <span style={{ width: "56%" }} />
                       </div>
+
                       <h4>Reading your image</h4>
-                      <p>Extracting structured information with Groq Vision.</p>
+                      <p>
+                        Extracting structured information with Groq Vision.
+                      </p>
                     </div>
                   ) : hasResult ? (
-                    <pre className="json-output">{highlighted}</pre>
+                    <pre className="json-output">
+                      {highlighted}
+                    </pre>
                   ) : (
                     <div className="empty">
-                      <span className="empty-glyph" aria-hidden="true">
+                      <span
+                        className="empty-glyph"
+                        aria-hidden="true"
+                      >
                         {"{ }"}
                       </span>
+
                       <h4>No output yet</h4>
+
                       <p>
-                        Upload an image, choose a mode, then generate structured JSON.
+                        Upload an image, choose a mode, then
+                        generate structured JSON.
                       </p>
                     </div>
                   )}
@@ -754,8 +907,13 @@ function App() {
 
                 <div className="output-bar">
                   <div className="output-meta">
-                    <span>pic2data-{mode}.json</span>
-                    {hasResult && <span>{lineCount} lines</span>}
+                    <span>
+                      pic2data-{mode}.json
+                    </span>
+
+                    {hasResult && (
+                      <span>{lineCount} lines</span>
+                    )}
                   </div>
 
                   <div className="output-actions">
@@ -770,6 +928,7 @@ function App() {
                       ) : (
                         <Copy size={15} />
                       )}
+
                       {copied ? "Copied" : "Copy"}
                     </button>
 
@@ -796,8 +955,13 @@ function App() {
           aria-labelledby="history-title"
         >
           <div className="section-head">
-            <h2 id="history-title">Recent extractions</h2>
-            <p>The last five results from this session.</p>
+            <h2 id="history-title">
+              Recent extractions
+            </h2>
+
+            <p>
+              The last five results from this session.
+            </p>
           </div>
 
           {history.length === 0 ? (
@@ -808,15 +972,28 @@ function App() {
           ) : (
             <ul className="history">
               {history.map((item) => (
-                <li className="history-item" key={item.id}>
-                  <FileJson size={18} className="file-icon" />
+                <li
+                  className="history-item"
+                  key={item.id}
+                >
+                  <FileJson
+                    size={18}
+                    className="file-icon"
+                  />
 
                   <div className="history-name">
-                    <strong title={item.filename}>{item.filename}</strong>
-                    <small>{MODE_BY_ID[item.mode]?.name}</small>
+                    <strong title={item.filename}>
+                      {item.filename}
+                    </strong>
+
+                    <small>
+                      {MODE_BY_ID[item.mode]?.name}
+                    </small>
                   </div>
 
-                  <span className="history-time">{item.time}</span>
+                  <span className="history-time">
+                    {item.time}
+                  </span>
 
                   <button
                     type="button"
@@ -838,7 +1015,9 @@ function App() {
       <footer className="footer">
         <div className="wrap footer-inner">
           <Wordmark />
-          <span>Your images. Structured intelligence.</span>
+          <span>
+            Your images. Structured intelligence.
+          </span>
           <span>© 2026 Pic2Data</span>
         </div>
       </footer>
@@ -847,4 +1026,3 @@ function App() {
 }
 
 export default App;
-```
