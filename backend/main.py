@@ -28,8 +28,12 @@ MODEL = "qwen/qwen3.8-27b"
 
 client = AsyncGroq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
 
+# Frontend URL is configured through Render Environment Variables.
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+
 print("PIC2DATA ENV FOUND:", ENV_PATH.exists())
 print("GROQ KEY LOADED:", bool(GROQ_API_KEY))
+print("FRONTEND URL CONFIGURED:", bool(FRONTEND_URL))
 
 # --------------------------------------------------
 # APP
@@ -41,9 +45,17 @@ app = FastAPI(
     version="1.3.0"
 )
 
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if FRONTEND_URL:
+    allowed_origins.append(FRONTEND_URL)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -54,7 +66,6 @@ app.add_middleware(
 # --------------------------------------------------
 
 PROMPTS = {
-
     "general": """
 Analyze this image and extract meaningful visual information.
 
@@ -145,7 +156,6 @@ IMPORTANT:
 - Do not claim a disease is confirmed from an image alone.
 - Mention when the image is insufficient for reliable diagnosis.
 """
-
 }
 
 # --------------------------------------------------
