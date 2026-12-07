@@ -178,7 +178,7 @@ I wanted to build something practical that connects AI with everyday tasks.
 
 Images contain a lot of useful information, but extracting that information manually can take time. Pic2Data explores how AI can make that process simpler by turning visual content into structured, reusable data.
 
-It's a project I'm building to learn, experiment, and create something genuinely useful.
+It's a project I'm building to learn, experiment, and create something genuinely useful..
 
 ## Author
 
