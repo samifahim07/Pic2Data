@@ -187,7 +187,7 @@ It's a project I'm building to learn, experiment, and create something genuinely
 
 GitHub: [@samifahim07](https://github.com/samifahim07)
 
----
+--------
 
 *Built with curiosity, code, and a little help from AI.*
 
